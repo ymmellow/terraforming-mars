@@ -31,9 +31,11 @@ import {defineComponent} from 'vue';
 import AppButton from '@/client/components/common/AppButton.vue';
 import PlayerInputTitle from '@/client/components/PlayerInputTitle.vue';
 import {isHTMLElement} from '@/client/utils/vueUtils';
+import {CardName} from '@/common/cards/CardName';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {OrOptionsModel, PlayerInputModel} from '@/common/models/PlayerInputModel';
 import {getPreferences} from '@/client/utils/PreferencesManager';
+import {TABLETOP, TabletopContext} from '@/client/components/tabletop/TabletopContext';
 import {InputResponse, OrOptionsResponse} from '@/common/inputs/InputResponse';
 
 let unique = 0;
@@ -68,7 +70,14 @@ export default defineComponent({
     AppButton,
     PlayerInputTitle,
   },
+  inject: {
+    tabletop: {
+      from: TABLETOP,
+      default: undefined,
+    },
+  },
   data() {
+    const tabletop = this.tabletop as unknown as TabletopContext | undefined;
     const displayedOptions = this.playerinput.options.filter(isDisplayed);
     const initialIdx = this.playerinput.initialIdx ?? 0;
     // Special case: If the first recommended displayed option is SelectProjectCardToPlay, and none of them are enabled, skip it.
@@ -78,9 +87,11 @@ export default defineComponent({
       !displayedOptions[initialIdx].cards.some((card) => card.isDisabled !== true)) {
       selectedIdx = initialIdx + 1;
     }
+    // The Tabletop layout lists the options closed until the player picks one.
+    const startClosed = tabletop !== undefined && this.showsave && displayedOptions.length > 1 && initialIdx === 0;
     return {
       radioElementName: 'selectOption' + unique++,
-      selectedOption: displayedOptions[selectedIdx],
+      selectedOption: (startClosed ? undefined : displayedOptions[selectedIdx]) as PlayerInputModel | undefined,
     };
   },
   computed: {
@@ -91,14 +102,24 @@ export default defineComponent({
       return this.displayedOptions.map((option) => this.playerinput.options.indexOf(option));
     },
     selectedIdx(): number {
-      return this.displayedOptions.indexOf(this.selectedOption);
+      return this.selectedOption === undefined ? -1 : this.displayedOptions.indexOf(this.selectedOption);
+    },
+    /** The card the player picked from their hand in the Tabletop layout. */
+    cardToPlay(): CardName | undefined {
+      return (this.tabletop as unknown as TabletopContext | undefined)?.cardToPlay;
     },
   },
   watch: {
     displayedOptions(newOptions: Array<PlayerInputModel>) {
       // Learner mode can hide the selected option.
-      if (!newOptions.includes(this.selectedOption)) {
+      if (this.selectedOption !== undefined && !newOptions.includes(this.selectedOption)) {
         this.selectedOption = newOptions[0];
+      }
+    },
+    cardToPlay(cardName: CardName | undefined) {
+      const option = this.displayedOptions.find((option) => option.type === 'projectCard' && option.cards.some((card) => card.name === cardName));
+      if (option !== undefined) {
+        this.selectedOption = option;
       }
     },
     selectedOption() {
@@ -111,7 +132,8 @@ export default defineComponent({
         if (anchorTop !== undefined && newTop !== undefined) {
           const delta = newTop - anchorTop;
           if (Math.abs(delta) > 0.5) {
-            window.scrollBy(0, delta);
+            const scroller = this.getSelectedOptionLabelElement()?.closest('.tabletop-scroll') ?? window;
+            scroller.scrollBy(0, delta);
           }
         }
       });

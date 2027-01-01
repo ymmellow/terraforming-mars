@@ -2,6 +2,12 @@
   <div class="preferences-panel" :data="syncPreferences()">
     <div class="preferences-panel-item">
       <label class="form-switch">
+        <input type="checkbox" @change="updatePreferences" v-model="prefs.classic_layout" data-test="classic_layout">
+        <i class="form-icon"></i> <span v-i18n>Classic layout</span>
+      </label>
+    </div>
+    <div class="preferences-panel-item">
+      <label class="form-switch">
         <input type="checkbox" @change="updatePreferences" v-model="prefs.hide_awards_and_milestones" data-test="hide_awards_and_milestones">
         <i class="form-icon"></i> <span v-i18n>Hide awards and milestones</span>
       </label>

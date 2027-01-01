@@ -8,3 +8,18 @@ export function scrollToSpace(spaceId: SpaceId): HTMLElement | null {
   el?.scrollIntoView({block: 'center', inline: 'center', behavior: 'auto'});
   return el;
 }
+
+// Highlights `spaceId` on whichever board holds it, for a few seconds.
+export function flashSpace(spaceId: SpaceId): void {
+  const regions = ['main_board', 'moon_board', 'moon_board_outer_spaces'];
+  for (const region of regions) {
+    const elements = document.getElementById(region)?.getElementsByClassName('board-log-highlight') ?? [];
+    for (const element of Array.from(elements)) {
+      if (element.getAttribute('data_log_highlight_id') === spaceId) {
+        element.classList.add('highlight');
+        setTimeout(() => element.classList.remove('highlight'), 3000);
+        return;
+      }
+    }
+  }
+}

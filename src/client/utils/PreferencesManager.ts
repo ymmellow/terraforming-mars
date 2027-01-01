@@ -25,6 +25,7 @@ export type Preferences = {
   animated_title: boolean,
   experimental_ui: boolean,
   remember_create_game_settings: boolean,
+  classic_layout: boolean,
   lang: string,
 }
 
@@ -58,6 +59,8 @@ const defaults: Preferences = {
   debug_view: false,
 
   remember_create_game_settings: false,
+
+  classic_layout: false,
 };
 
 export class PreferencesManager {
