@@ -54,11 +54,18 @@ import {SelectProjectCardToPlayResponse} from '@/common/inputs/InputResponse';
 import WarningsComponent from '@/client/components/WarningsComponent.vue';
 import PaymentForm from '@/client/components/PaymentForm.vue';
 import {Ledger} from '@/client/components/PaymentLedger';
+import {TABLETOP, TabletopContext} from '@/client/components/tabletop/TabletopContext';
 import {getPreferences} from '@/client/utils/PreferencesManager';
 
 export default defineComponent({
   name: 'SelectProjectCardToPlay',
   mixins: [PaymentWidgetMixin],
+  inject: {
+    tabletop: {
+      from: TABLETOP,
+      default: undefined,
+    },
+  },
   props: {
     playerView: {
       type: Object as () => PlayerViewModel,
@@ -116,11 +123,20 @@ export default defineComponent({
       return this.tags.includes(Tag.SPACE) ||
           this.playerView.thisPlayer.lastCardPlayed === CardName.LAST_RESORT_INGENUITY;
     },
+    /** The card the player picked from their hand in the Tabletop layout. */
+    cardToPlay(): CardName | undefined {
+      return (this.tabletop as unknown as TabletopContext | undefined)?.cardToPlay;
+    },
     experimentalUI(): boolean {
       return getPreferences().experimental_ui;
     },
   },
   watch: {
+    cardToPlay(picked: CardName | undefined) {
+      if (this.cards.some((c) => c.name === picked && !c.isDisabled)) {
+        this.cardName = picked;
+      }
+    },
     // Vue runs watchers before re-rendering the component that owns them, so
     // available units are updated before PaymentForm remounts via :key and reads them.
     cardName(newVal: string | undefined) {
@@ -140,7 +156,8 @@ export default defineComponent({
         CardOrderStorage.getCardOrder(this.playerView.id),
         this.playerinput.cards,
       );
-      card = cards[0];
+      const picked = (this.tabletop as unknown as TabletopContext | undefined)?.cardToPlay;
+      card = cards.find((c) => c.name === picked && !c.isDisabled) ?? cards[0];
     }
     return {
       cardName: card?.name,
@@ -164,6 +181,10 @@ export default defineComponent({
   methods: {
     /* Disabled hand cards are shown only in the experimental UI. Standard projects are always shown. */
     isVisible(card: CardModel): boolean {
+      // The player already chose this card from their hand, so the others would only be in the way.
+      if (this.cardToPlay !== undefined && this.cardToPlay === this.cardName) {
+        return card.name === this.cardName;
+      }
       return this.experimentalUI || !card.isDisabled || card.standardProjectCanPayWith !== undefined;
     },
     getCard() {

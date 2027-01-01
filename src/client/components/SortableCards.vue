@@ -7,7 +7,7 @@
     </div>
     <div class="sortable-cards">
       <div ref="draggers" :class="{ 'dragging': Boolean(dragCard) }" v-for="(card, index) in getSortedCards()" :key="card.name" draggable="true" @dragend="onDragEnd()" @dragstart="onDragStart(card.name)" @dragover.prevent="onDragOver(card.name, $event)">
-        <div ref="cardbox" class="cardbox" @click="clickMethod">
+        <div ref="cardbox" class="cardbox" :class="{'cardbox--not-playable': notPlayable.has(card.name)}" @click="clickMethod($event, card.name)">
           <Card :card="card" />
           <div v-if="showReorder" class="reorder-banners-container">
             <div class="reorder-banners-left" v-if="index > 0"></div>
@@ -76,6 +76,11 @@ export default defineComponent({
       type: String as () => PlayerId,
       required: true,
     },
+    /** Cards to show as not playable right now. */
+    notPlayable: {
+      type: Set as unknown as () => ReadonlySet<CardName>,
+      default: () => new Set(),
+    },
     /**
      * Current sort order, or undefined once the player reorders by hand.
      *
@@ -86,7 +91,7 @@ export default defineComponent({
       required: false,
     },
   },
-  emits: ['update:sortOrder'],
+  emits: ['update:sortOrder', 'cardClicked'],
   watch: {
     cards(cards: Array<CardModel>): void {
       this.cardOrder = initialCardOrder(this.playerId, cards);
@@ -143,8 +148,9 @@ export default defineComponent({
     doNotDragAndDropOnReorder() {
       return this.showReorder ? 'do-not-drag-and-drop' : '';
     },
-    clickMethod(e: MouseEvent) {
+    clickMethod(e: MouseEvent, cardName: CardName) {
       if (!this.showReorder) {
+        this.$emit('cardClicked', cardName);
         return;
       }
       const target = e.currentTarget as HTMLElement;

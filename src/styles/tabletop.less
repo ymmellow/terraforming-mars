@@ -1,0 +1,1103 @@
+/* The Tabletop layout: the whole game on one fixed screen. See components/tabletop. */
+
+@tt-panel: #2b211b;
+@tt-panel-dark: #211914;
+@tt-well: #1a1411;
+@tt-button: #3a2c23;
+@tt-line: #54402f;
+@tt-line-light: #6b513d;
+@tt-production: #75492b;
+@tt-accent: #f5952b;
+@tt-accent-text: #1d120a;
+@tt-heading: #ffc48a;
+@tt-text: #f8f1ea;
+@tt-text-soft: #d3bda9;
+
+.main-container:has(> .tabletop) {
+  margin: 0;
+}
+
+html:has(.tabletop) {
+  overflow: hidden;
+}
+
+.topmost-player-home:has(.tabletop) > .notice {
+  display: none;
+}
+
+#player-home.tabletop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden;
+  background: #14100e url(./assets/stars.jpg);
+  color: @tt-text;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.preferences-remove-background #player-home.tabletop {
+  background: #14100e;
+}
+
+.tabletop {
+  --tabletop-card-zoom: 0.72;
+  --tabletop-hand-height: 264px;
+
+  button {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid @tt-accent;
+    outline-offset: 2px;
+  }
+
+  .player-bg-color-red { background-color: #8f1d16; }
+  .player-bg-color-blue { background-color: #0f57c4; }
+  .player-bg-color-yellow { background-color: #6f6d0c; }
+  .player-bg-color-green { background-color: #0b6b12; }
+  .player-bg-color-black { background-color: #4a4a4a; }
+  .player-bg-color-orange { background-color: #a34a00; }
+  .player-bg-color-pink { background-color: #a62f72; }
+  .player-bg-color-turquoise { background-color: #0d6b65; }
+  .player-bg-color-clear { background-color: #4d6475; }
+
+  /* Cards, scaled through `--tabletop-card-zoom`. */
+
+  .filter-div,
+  .filter-div:hover {
+    margin: 0;
+    transform: none;
+  }
+
+  .tabletop-cards,
+  .payments-cont,
+  .wf-component--select-card,
+  .tabletop-hand .sortable-cards {
+    .cardbox {
+      margin: 0 8px 14px 0;
+      padding: 0;
+      zoom: var(--tabletop-card-zoom);
+    }
+  }
+
+  input:checked + .filter-div {
+    outline: 6px solid @tt-accent;
+    border-radius: 12px;
+  }
+
+  .cardbox--not-playable {
+    filter: saturate(0.4) brightness(0.7);
+  }
+}
+
+.tabletop-scroll {
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: @tt-line-light transparent;
+}
+
+.tabletop-button {
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid @tt-line-light;
+  border-radius: 8px;
+  background: @tt-button;
+  color: @tt-text;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: @tt-accent;
+  }
+}
+
+.tabletop-link {
+  border: 0;
+  background: none;
+  color: @tt-text;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Header */
+
+.tabletop-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 54px;
+  padding: 0 8px 0 18px;
+  background: @tt-panel-dark;
+  border-bottom: 1px solid @tt-line;
+}
+
+.tabletop-generation {
+  color: #f5a04a;
+  font-family: Prototype, Ubuntu, sans-serif;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.tabletop-parameters {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: Prototype, Ubuntu, sans-serif;
+  font-size: 17px;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .temperature-tile,
+  .oxygen-tile,
+  .ocean-tile,
+  .venus-tile,
+  .moon-tile {
+    width: 26px;
+    height: 28px;
+    background: center / contain no-repeat;
+  }
+
+  .temperature-tile {
+    width: 12px;
+    background-image: url(./assets/global-parameters/temperature.png);
+  }
+  .oxygen-tile { background-image: url(./assets/global-parameters/oxygen.png); }
+  .ocean-tile { background-image: url(./assets/tiles/ocean.png); }
+  .venus-tile { background-image: url(./assets/global-parameters/venus.png); }
+  .moon-tile { background-image: url(./assets/tags/moon.png); }
+
+  .checkmark {
+    display: block;
+    width: 16px;
+    filter: invert(1);
+  }
+}
+
+.tabletop-turns {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 14px;
+  }
+}
+
+.tabletop-turn--waiting {
+  opacity: 0.6;
+}
+
+.tabletop-turn-count {
+  margin-left: 4px;
+}
+
+.tabletop-menu {
+  position: relative;
+  margin-left: auto;
+}
+
+.tabletop-menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  svg {
+    width: 24px;
+    stroke: @tt-text;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+.tabletop-menu-panel {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 250px;
+  padding: 16px;
+  border: 1px solid @tt-line;
+  border-radius: 10px;
+  background: @tt-panel;
+  box-shadow: 0 10px 30px #000a;
+  font-size: 15px;
+
+  .preferences-panel,
+  .preferences-panel.preferences-panel--language-switcher,
+  .info-panel {
+    position: fixed;
+    inset: 60px 8px auto auto;
+    z-index: 201;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 80px);
+    border: 1px solid @tt-line;
+    border-radius: 10px;
+    overflow: auto;
+    white-space: normal;
+  }
+}
+
+.tabletop-menu-icons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .sidebar-item {
+    position: static;
+    margin: 0;
+  }
+}
+
+/* Layout */
+
+.tabletop-body {
+  flex: 1;
+  position: relative;
+}
+
+.tabletop-setup {
+  flex: 1;
+  padding: 12px;
+}
+
+.tabletop--wide .tabletop-body {
+  display: grid;
+  grid-template:
+    "others  stage  actions"  auto
+    "recap   stage  actions"  minmax(0, 1fr)
+    "own     hand   hand   "  var(--tabletop-hand-height) / 340px minmax(0, 1fr) 340px;
+  gap: 12px 14px;
+  padding: 12px 16px 0;
+  overflow: hidden;
+
+  /* Cards to choose from need more room than a list of actions. */
+  &:has(.tabletop-actions .payments-cont, .tabletop-actions .wf-component--select-card) {
+    grid-template-columns: 340px minmax(0, 1fr) min(560px, 40vw);
+  }
+}
+
+.tabletop--wide.tabletop--choosing .tabletop-body {
+  grid-template-areas:
+    "others  actions  actions"
+    "recap   actions  actions"
+    "own     hand     hand   ";
+}
+
+.tabletop-others {
+  grid-area: others;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+}
+
+.tabletop-recap { grid-area: recap; }
+
+.tabletop-stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tabletop-own {
+  grid-area: own;
+  align-self: start;
+}
+
+.tabletop-hand {
+  grid-area: hand;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tabletop--choosing .tabletop-stage {
+  display: none;
+}
+
+/* Panels */
+
+.player-mat,
+.turn-recap,
+.tabletop-actions {
+  border: 1px solid @tt-line;
+  border-radius: 10px;
+  background: @tt-panel;
+}
+
+.player-mat {
+  flex: none;
+  overflow: hidden;
+
+  .resource-items-cont {
+    gap: 4px;
+    padding: 7px;
+    filter: none;
+  }
+
+  .resource-item {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 7px;
+    background: @tt-well;
+    color: @tt-text;
+
+    &.resource-item--energy::after {
+      content: none;
+    }
+  }
+
+  .resource-item-stock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 0 5px;
+  }
+
+  .resource-icon {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .resource-item-stock-count {
+    font-size: 17px;
+  }
+
+  .resource-item-prod {
+    width: 100%;
+    min-width: 0;
+    border-radius: 0 0 7px 7px;
+    background: @tt-production;
+    color: @tt-text;
+    font-family: Ubuntu, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 20px;
+    text-shadow: none;
+  }
+
+  /* What one unit is worth when paying. */
+  .resource-icon--megacredit-value {
+    position: absolute;
+    inset: auto 2px 2px auto;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    background-size: contain;
+    font-size: 11px;
+    line-height: 16px;
+  }
+}
+
+.player-mat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+}
+
+.player-mat-name {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: bold;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-mat-corporation {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.player-mat-first {
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #0006;
+  font-size: 12px;
+}
+
+.player-mat-header .player-timer {
+  display: flex;
+  margin-left: auto;
+  font-family: Prototype, sans-serif;
+}
+
+.player-mat-header .player-mat-status + .player-timer {
+  margin-left: 0;
+}
+
+.player-mat-status {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+.player-mat-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0 8px 8px;
+
+  .player-tags {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+    zoom: 0.62;
+  }
+
+  .player-tags-main,
+  .player-tags-secondary {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .tabletop-button {
+    flex: none;
+    min-height: 36px;
+    font-size: 13px;
+  }
+}
+
+.player-mat--own {
+  .player-mat-header { padding: 8px 14px; }
+  .player-mat-name { font-size: 18px; }
+  .resource-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .resource-item-stock-count { font-size: 21px; }
+}
+
+.turn-recap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 14px;
+  overflow: hidden;
+
+  ul {
+    margin: 6px 0 0;
+    font-size: 14px;
+  }
+
+  li {
+    margin: 0;
+    padding: 5px 0;
+    list-style: none;
+    cursor: pointer;
+
+    &:nth-child(n + 2) {
+      border-top: 1px solid fade(@tt-line, 60%);
+    }
+  }
+
+  .log-player {
+    padding: 1px 6px;
+    font-weight: bold;
+  }
+}
+
+.turn-recap-header {
+  display: flex;
+  justify-content: space-between;
+
+  strong {
+    color: @tt-heading;
+  }
+}
+
+.turn-recap-empty {
+  margin: 6px 0 0;
+  color: @tt-text-soft;
+  font-size: 14px;
+}
+
+/* Stage */
+
+.tabletop-stage-tabs {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  button {
+    flex: none;
+    min-height: 34px;
+    padding: 2px 14px;
+    border: 1px solid transparent;
+    border-radius: 17px;
+    background: #211914cc;
+    color: @tt-text;
+    font-size: 14px;
+    cursor: pointer;
+
+    &.tabletop-stage-tab--selected {
+      border-color: @tt-accent;
+      color: @tt-heading;
+    }
+  }
+}
+
+.scaled-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.scaled-pane-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  transform-origin: 0 0;
+
+  padding: 0 14px;
+
+  .board-cont {
+    margin: 0;
+  }
+}
+
+.tabletop-stage-page {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  background: #211914cc;
+
+  .log-container,
+  .log-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+  }
+
+  .log-panel {
+    flex: 1;
+    font-size: 15px;
+    background: none;
+  }
+}
+
+.tabletop-stage-page--log {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.scaled-pane--scrolls {
+  overflow: auto;
+}
+
+.tabletop-stage-page--colonies {
+  .colonies-fleets-cont {
+    position: static;
+    margin: 0 0 8px;
+  }
+
+  .player-home-colony-cont {
+    display: flex;
+    flex-wrap: wrap;
+    width: 880px;
+  }
+}
+
+.tabletop--compact .tabletop-stage-page--colonies .player-home-colony-cont {
+  width: 440px;
+}
+
+/* Actions */
+
+.tabletop-actions {
+  grid-area: actions;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-self: start;
+  max-height: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+
+  .wf-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    > label:first-child {
+      color: @tt-heading;
+      font-weight: bold;
+    }
+
+    > div > div[style] {
+      margin: 8px 0 4px !important;
+    }
+
+    /* Keeps the confirm button in reach while the chosen option is taller than the screen. */
+    > div:has(> .wf-action) {
+      position: sticky;
+      bottom: -12px;
+      z-index: 3;
+      padding-bottom: 12px;
+      background: @tt-panel;
+    }
+
+    .wf-action {
+      margin: 0 !important;
+    }
+  }
+
+  .form-radio {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    margin: 0;
+    padding: 6px 12px;
+    border: 1px solid @tt-line-light;
+    border-radius: 8px;
+    background: @tt-button;
+    font-size: 14px;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: border-color 0.15s;
+
+    /* Touch screens keep the last option tapped in the hover state. */
+    @media (hover: hover) {
+      &:hover {
+        border-color: @tt-accent;
+      }
+    }
+
+    .form-icon {
+      display: none;
+    }
+
+    &:has(input:checked) {
+      border-color: @tt-accent;
+      background: #4d3420;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid @tt-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  .btn {
+    border-color: @tt-line-light !important;
+    background: @tt-button !important;
+  }
+
+  .btn-submit,
+  .payments-save .btn {
+    width: 100%;
+    min-height: 46px;
+    height: auto;
+    margin: 6px 0;
+    border: 0 !important;
+    background: @tt-accent !important;
+    color: @tt-accent-text !important;
+    font-size: 16px;
+    font-weight: bold;
+    white-space: normal;
+  }
+
+  .btn-submit + .btn-submit {
+    border: 1px solid @tt-line-light !important;
+    background: @tt-button !important;
+    color: @tt-text !important;
+  }
+
+  .btn-submit {
+    min-width: 0;
+  }
+
+  .wf-select-space {
+    display: block;
+    padding: 12px;
+    border: 2px solid @tt-accent;
+    border-radius: 8px;
+  }
+
+  .wf-component-title {
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+}
+
+.tabletop--choosing .tabletop-actions {
+  align-self: stretch;
+
+  .wf-component--select-card > .nofloat:last-child {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    flex: 0 0 100%;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 0;
+    background: @tt-panel;
+  }
+
+
+  .btn-submit {
+    max-width: 420px;
+  }
+}
+
+.tabletop--wide.tabletop--choosing .tabletop-actions {
+  --tabletop-card-zoom: 0.9;
+
+  .wf-component--select-card {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .wf-component-title {
+    flex: 0 0 100%;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  &:has(.tabletop-drafted) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    align-content: start;
+  }
+
+  .tabletop-peek {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .tabletop-drafted {
+    padding: 0 0 0 12px;
+    border-top: 0;
+    border-left: 1px solid @tt-line;
+  }
+}
+
+.tabletop-peek {
+  align-self: flex-end;
+}
+
+/* Cards */
+
+.tabletop-cards {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tabletop-drafted {
+  --tabletop-card-zoom: 0.45;
+
+  padding-top: 8px;
+  border-top: 1px solid @tt-line;
+
+  strong {
+    display: block;
+    margin-bottom: 8px;
+    color: @tt-heading;
+  }
+}
+
+.tabletop-hand-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+
+  strong {
+    color: @tt-heading;
+  }
+
+  .card-sort-buttons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    color: @tt-text-soft;
+    font-size: 13px;
+
+    .btn {
+      border-color: @tt-line-light !important;
+      background: @tt-button !important;
+    }
+  }
+}
+
+.tabletop--wide .tabletop-hand-cards {
+  flex: 1;
+  overflow: auto hidden;
+  padding-top: 8px;
+
+  .sortable-cards {
+    display: flex;
+    width: max-content;
+  }
+}
+
+/* Leaves the board more room on short screens, such as small laptops. */
+@media (max-height: 800px) {
+  .tabletop--wide {
+    --tabletop-card-zoom: 0.58;
+    --tabletop-hand-height: 220px;
+  }
+}
+
+/* Phones */
+
+.tabletop--compact {
+  /* Two cards side by side on a phone. A card is 248px wide before scaling. */
+  --tabletop-card-zoom: 0.68;
+
+  .tabletop-cards,
+  .payments-cont,
+  .wf-component--select-card,
+  .tabletop-hand .sortable-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+
+  .tabletop-header {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    min-height: 44px;
+    padding: 0 0 0 10px;
+  }
+
+  .tabletop-generation { font-size: 16px; }
+
+  .tabletop-parameters {
+    gap: 10px;
+    font-size: 15px;
+
+    .oxygen-tile,
+    .ocean-tile,
+    .venus-tile,
+    .moon-tile {
+      width: 20px;
+      height: 22px;
+    }
+    .temperature-tile { height: 22px; }
+  }
+
+  .tabletop-turns {
+    flex: 1 0 100%;
+    order: 1;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-left: -10px;
+
+    li {
+      flex: 1;
+      border-radius: 0;
+      font-size: 13px;
+      text-align: center;
+      white-space: nowrap;
+    }
+  }
+
+  .tabletop-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+
+    > * {
+      display: none;
+    }
+  }
+
+  .tabletop-others {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .player-mat { align-self: stretch; }
+
+  .tabletop-hand-cards {
+    overflow: visible;
+  }
+
+  .tabletop-hand-header { flex-wrap: wrap; }
+
+  .tabletop-actions {
+    align-self: stretch;
+    flex: none;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .tabletop-tabs {
+    flex: none;
+    display: flex;
+    border-top: 1px solid @tt-line;
+    background: @tt-panel-dark;
+
+    button {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 58px;
+      border: 0;
+      background: none;
+      color: @tt-text;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    svg {
+      box-sizing: content-box;
+      width: 22px;
+      padding: 2px 16px;
+      border-radius: 13px;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tabletop-tab--selected {
+      font-weight: bold;
+
+      svg {
+        background: @tt-accent;
+        color: @tt-accent-text;
+      }
+    }
+  }
+
+  .tabletop-tab-title {
+    display: flex;
+    gap: 3px;
+  }
+
+  .tabletop-stage { flex: none; }
+
+  .wf-options > div:has(> .wf-action) { bottom: 0; }
+
+  .wf-component-title { flex: 0 0 100%; }
+
+  .tabletop-stage-tab--log { display: none; }
+  .tabletop-stage-tabs { justify-content: flex-start; }
+  .tabletop-stage-zoom {
+    position: sticky;
+    right: 0;
+    margin-left: auto;
+    background: @tt-panel !important;
+  }
+
+  .scaled-pane { flex: none; height: clamp(300px, 92vw, 60dvh); }
+}
+
+.tabletop--compact.tabletop--tab-board {
+  .tabletop-stage,
+  .tabletop-actions { display: flex; }
+  .tabletop-recap { display: flex; flex: none; max-height: 92px; padding: 6px 10px; }
+  .tabletop-own { display: block; }
+  .tabletop-own .player-mat-header,
+  .tabletop-own .player-mat-footer { display: none; }
+}
+
+.tabletop--compact.tabletop--tab-board.tabletop--choosing {
+  /* Buying needs the player's M€ in sight. A draft needs the room, to compare every card at once. */
+  &:not(.tabletop--drafting) .tabletop-own { order: -1; }
+
+  .tabletop-actions { gap: 4px; }
+  .tabletop-peek { min-height: 34px; }
+
+  .wf-component-title {
+    margin-bottom: 14px;
+    font-size: 17px;
+  }
+
+
+  .tabletop-stage,
+  .tabletop-recap { display: none; }
+}
+
+.tabletop--compact.tabletop--tab-hand {
+  .tabletop-own { display: block; }
+  .tabletop-hand { display: flex; }
+}
+
+.tabletop--compact.tabletop--tab-players {
+  .tabletop-others { display: flex; }
+  .tabletop-own { display: block; }
+}
+
+.tabletop--compact.tabletop--tab-log {
+  .tabletop-recap { display: flex; flex: none; max-height: 40%; }
+  .tabletop-stage { display: flex; flex: 1; }
+  .tabletop-stage-tabs { display: none; }
+}
+
+.played-cards-popup.popup-outer .popup-inner {
+  box-sizing: border-box;
+  width: min(1100px, 96vw);
+  border: 1px solid @tt-line;
+  background: @tt-panel;
+}

@@ -26,6 +26,7 @@ import {getPreferences, PreferencesManager} from '@/client/utils/PreferencesMana
 import {SelectSpaceResponse} from '@/common/inputs/InputResponse';
 import ConfirmDialog from '@/client/components/common/ConfirmDialog.vue';
 import GoToMap from '@/client/components/waitingFor/GoToMap.vue';
+import {TABLETOP, TabletopContext} from '@/client/components/tabletop/TabletopContext';
 import {SpaceId} from '@/common/Types';
 
 
@@ -42,6 +43,12 @@ type DataModel = {
 
 export default defineComponent({
   name: 'SelectSpace',
+  inject: {
+    tabletop: {
+      from: TABLETOP,
+      default: undefined,
+    },
+  },
   props: {
     playerView: {
       type: Object as () => PlayerViewModel,
@@ -167,6 +174,7 @@ export default defineComponent({
     },
   },
   mounted() {
+    (this.tabletop as unknown as TabletopContext | undefined)?.showSpaces(this.playerinput.spaces);
     this.disableAnimation();
     const tiles = this.getSelectableSpaces();
     this.animateSpaces(tiles);

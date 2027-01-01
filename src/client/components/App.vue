@@ -21,6 +21,10 @@
         v-else-if="screen === 'game-home' && game !== undefined"
         :game="game"
       />
+      <TabletopHome
+        v-else-if="screen === 'player-home' && playerView !== undefined && !classicLayout"
+        :player-view="playerView"
+      />
       <PlayerHome
         v-else-if="screen === 'player-home' && playerView !== undefined"
         :player-view="playerView"
@@ -66,6 +70,7 @@ const MyGames = defineAsyncComponent(() => import('@/client/components/auth/MyGa
 const LoadGameForm = defineAsyncComponent(() => import('@/client/components/LoadGameForm.vue'));
 const PlayerHome = defineAsyncComponent(() => import('@/client/components/PlayerHome.vue'));
 const SpectatorHome = defineAsyncComponent(() => import('@/client/components/SpectatorHome.vue'));
+const TabletopHome = defineAsyncComponent(() => import('@/client/components/tabletop/TabletopHome.vue'));
 const StartScreen = defineAsyncComponent(() => import('@/client/components/StartScreen.vue'));
 import {$t, setTranslationContext} from '@/client/directives/i18n';
 import {paths} from '@/common/app/paths';
@@ -79,6 +84,7 @@ import {hasShowModal, showModal, windowHasHTMLDialogElement} from './HTMLDialogE
 
 import dialogPolyfill from 'dialog-polyfill';
 import {setDocumentTitle} from '../utils/documentTitle';
+import {getPreferences} from '@/client/utils/PreferencesManager';
 
 type Screen = 'admin' |
             'create-game-form' |
@@ -148,6 +154,7 @@ export default defineComponent({
     GameHome,
     PlayerHome,
     SpectatorHome,
+    TabletopHome,
     GameEnd,
     GamesOverview,
     CardList,
@@ -160,6 +167,9 @@ export default defineComponent({
   computed: {
     participant(): ViewModel | undefined {
       return this.playerView ?? this.spectator;
+    },
+    classicLayout(): boolean {
+      return getPreferences().classic_layout;
     },
   },
   methods: {
